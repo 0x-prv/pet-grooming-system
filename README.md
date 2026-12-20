@@ -2,7 +2,9 @@
 
 Web app para sa isang pet grooming shop: booking calendar para sa customers, appointments, status board, billing, at reports.
 
-**Stack:** Next.js 15 · TypeScript · Tailwind CSS · Prisma · SQLite (local)
+**Stack:** Next.js 15 · TypeScript · Tailwind CSS v4 · Prisma · SQLite (local) · Lucide icons
+
+Design system: tingnan ang [DESIGN.md](DESIGN.md).
 
 ---
 
@@ -48,6 +50,10 @@ git pull
 npm install
 npx prisma migrate deploy
 npm run dev
+```
+Kung gusto mong makuha ang bagong sample data (hal. sample appointments ngayong araw), **buburahin nito ang lahat ng data sa local database mo**:
+```bash
+npm run db:reset
 ```
 
 ### Iba pang commands

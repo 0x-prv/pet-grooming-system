@@ -1,18 +1,30 @@
-import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Fredoka, Nunito_Sans } from "next/font/google";
+import { db } from "@/lib/db";
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const nunito = Nunito_Sans({ variable: "--font-nunito", subsets: ["latin"], display: "swap" });
+const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600"], display: "swap" });
 
-export const metadata: Metadata = {
-  title: { default: "Pet Grooming", template: "%s · Pet Grooming" },
-  description: "Booking at management system para sa pet grooming shop",
+export async function generateMetadata(): Promise<Metadata> {
+  const shop = await db.shopSettings.findUnique({ where: { id: 1 } });
+  const name = shop?.name ?? "Pet Grooming";
+  return {
+    title: { default: name, template: `%s · ${name}` },
+    description: shop?.about ?? "Mag-book ng pet grooming online.",
+  };
+}
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#2346d8",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${geist.variable} font-sans antialiased text-slate-800`}>{children}</body>
+    <html lang="fil" className={`${nunito.variable} ${fredoka.variable}`}>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }

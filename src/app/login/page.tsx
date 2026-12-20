@@ -1,31 +1,33 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { BrandMark } from "@/components/BrandMark";
 import { db } from "@/lib/db";
 import { LoginForm } from "./LoginForm";
 
 export const metadata = { title: "Staff Login" };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string }>;
-}) {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
   const shop = await db.shopSettings.findUnique({ where: { id: 1 } });
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-brand-50 px-4">
+    <main className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-2xl text-white">🐾</div>
-          <h1 className="text-xl font-semibold text-slate-900">{shop?.name ?? "Pet Grooming"}</h1>
-          <p className="text-sm text-slate-500">Staff login</p>
+        <div className="mb-8 flex justify-center">
+          <BrandMark name={shop?.name ?? "Pet Grooming"} />
         </div>
-        <div className="card p-6">
+        <div className="panel p-6 sm:p-7">
+          <h1 className="text-xl font-extrabold">Staff login</h1>
+          <p className="mt-1 mb-6 text-sm text-ink-500">Para sa owner, receptionist, at groomers.</p>
           <LoginForm next={next} />
         </div>
-        <p className="mt-4 text-center text-sm text-slate-500">
-          Customer ka ba? <Link href="/book" className="font-medium text-brand-700 hover:underline">Mag-book dito</Link>
-        </p>
+        <Link
+          href="/"
+          className="mx-auto mt-6 flex w-fit items-center gap-1.5 text-sm font-semibold text-ink-500 hover:text-ink-900"
+        >
+          <ArrowLeft aria-hidden className="size-4" />
+          Bumalik sa booking page
+        </Link>
       </div>
     </main>
   );

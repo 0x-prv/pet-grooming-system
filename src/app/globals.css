@@ -1,31 +1,130 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-
-  --color-brand-50: #effaf8;
-  --color-brand-100: #d6f2ec;
-  --color-brand-200: #afe4da;
-  --color-brand-500: #2a9d8f;
-  --color-brand-600: #1f8276;
-  --color-brand-700: #1b6960;
-  --color-brand-800: #19554f;
+/* Design tokens. Gamitin ang mga pangalang ito sa components, hindi raw hex. */
+@theme inline {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fredoka), var(--font-nunito), ui-rounded, sans-serif;
 }
 
-@layer components {
-  .card {
-    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+@theme {
+  /* Cobalt: pangunahing kulay (buttons, selection, kasalukuyang trabaho) */
+  --color-primary-50: #eef1fe;
+  --color-primary-100: #dde3fd;
+  --color-primary-200: #bbc7fb;
+  --color-primary-500: #3a5bea;
+  --color-primary-600: #2346d8;
+  --color-primary-700: #1b37b0;
+  --color-primary-800: #172e8c;
+
+  /* Ribbon pink: ang ribbon pagkatapos ma-groom. Para sa "ready" at signature moments */
+  --color-ribbon-50: #fff0f5;
+  --color-ribbon-100: #ffe0eb;
+  --color-ribbon-200: #ffc2d6;
+  --color-ribbon-400: #ff7fa8;
+  --color-ribbon-500: #f0457f;
+  --color-ribbon-600: #d52a66;
+  --color-ribbon-700: #b01f53;
+
+  /* Ink: text, tinted navy */
+  --color-ink-900: #111834;
+  --color-ink-700: #2a3356;
+  --color-ink-500: #545c7a;
+  --color-ink-400: #7a819c;
+
+  /* Surfaces */
+  --color-ground: #f5f6fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #eceef6;
+  --color-line: #dce0ec;
+
+  /* States */
+  --color-warning-50: #fff7e6;
+  --color-warning-200: #fcd79a;
+  --color-warning-700: #8a5300;
+  --color-danger-50: #fef0ef;
+  --color-danger-200: #f9c3bf;
+  --color-danger-600: #c8322b;
+  --color-danger-700: #a3241e;
+  --color-success-50: #ecfaf2;
+  --color-success-600: #13804b;
+  --color-success-700: #0e6b3e;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
   }
-  .label {
-    @apply mb-1 block text-sm font-medium text-slate-700;
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink-700);
+    font-size: 1rem;
+    line-height: 1.55;
   }
-  .input {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-200;
+  h1, h2, h3 {
+    color: var(--color-ink-900);
+    text-wrap: balance;
   }
-  .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60;
+  ::selection {
+    background: var(--color-ribbon-200);
+    color: var(--color-ink-900);
   }
-  .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50;
+  input, textarea {
+    caret-color: var(--color-primary-600);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-primary-500);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  a, button, [role="button"], label[for] {
+    touch-action: manipulation;
+  }
+  button:not(:disabled), [role="button"] {
+    cursor: pointer;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    scrollbar-color: var(--color-line) transparent;
+  }
+}
+
+/* Reusable classes (ginagamit bilang className="btn-primary" atbp.) */
+@utility panel {
+    @apply rounded-2xl border border-line bg-surface;
+  }
+
+@utility label {
+    @apply mb-1.5 block text-sm font-semibold text-ink-900;
+  }
+
+@utility input {
+    @apply min-h-11 w-full rounded-xl border border-line bg-surface px-3.5 text-base text-ink-900 transition-[border-color,box-shadow] duration-150 placeholder:text-ink-400 hover:border-ink-400 focus:border-primary-600 focus:ring-4 focus:ring-primary-100 focus:outline-none;
+  }
+
+@utility btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100;
+  }
+
+@utility btn-primary {
+    @apply btn bg-primary-600 text-white hover:bg-primary-700;
+  }
+
+@utility btn-secondary {
+    @apply btn border border-line bg-surface text-ink-900 hover:bg-surface-2;
+  }
+
+@utility btn-ghost {
+    @apply btn text-ink-700 hover:bg-surface-2;
+  }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

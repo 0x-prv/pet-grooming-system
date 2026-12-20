@@ -133,6 +133,8 @@ model Payment {
 model ShopSettings {
   id          Int     @id @default(1)
   name        String
+  tagline     String? // headline sa homepage
+  about       String? // maikling paliwanag sa ilalim ng headline
   address     String?
   phone       String?
   email       String?

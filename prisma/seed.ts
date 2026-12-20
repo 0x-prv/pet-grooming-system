@@ -2,6 +2,7 @@
 // Patakbuhin: npx prisma db seed  (o npm run setup)
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { manilaDayRange, manilaTimeOn } from "../src/lib/format";
 
 const db = new PrismaClient();
 
@@ -15,6 +16,9 @@ async function main() {
     create: {
       id: 1,
       name: "Happy Paws Grooming",
+      tagline: "Malinis, mabango, at may ribbon pag-uwi.",
+      about: "Grooming para sa aso at pusa sa Quezon City. Piliin ang size ng pet mo para makita agad ang presyo, tapos mag-book ng oras online.",
+      email: "hello@happypaws.ph",
       address: "123 Sample St., Quezon City",
       phone: "0917 123 4567",
       openTime: "09:00",
@@ -92,6 +96,84 @@ async function main() {
         },
       },
     });
+    await db.customer.create({
+      data: {
+        name: "Carla Reyes",
+        phone: "09195556666",
+        pets: {
+          create: [
+            { name: "Choco", species: "DOG", breed: "Poodle", size: "M", weightKg: 12 },
+            { name: "Luna", species: "DOG", breed: "Pomeranian", size: "S", weightKg: 3, notes: "Nangangagat kapag ginugupitan ang kuko" },
+          ],
+        },
+      },
+    });
+  }
+
+  // Sample appointments ngayong araw (para may laman ang dashboard)
+  if ((await db.appointment.count()) === 0) {
+    const [joy, mark, reception] = await Promise.all([
+      db.user.findUniqueOrThrow({ where: { email: "joy@shop.com" } }),
+      db.user.findUniqueOrThrow({ where: { email: "mark@shop.com" } }),
+      db.user.findUniqueOrThrow({ where: { email: "reception@shop.com" } }),
+    ]);
+    const pets = await db.pet.findMany();
+    const pet = (name: string) => pets.find((p) => p.name === name)!;
+    const services = await db.service.findMany({ include: { prices: true } });
+    const svc = (name: string) => services.find((x) => x.name === name)!;
+
+    const { start: today } = manilaDayRange();
+    const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+
+    const book = async (opts: {
+      pet: string;
+      day: Date;
+      time: string;
+      services: string[];
+      groomerId?: string;
+      status: string;
+      source?: string;
+      paid?: { method: string; discount?: number };
+    }) => {
+      const p = pet(opts.pet);
+      const items = opts.services.map((n) => {
+        const s = svc(n);
+        return { serviceId: s.id, price: s.prices.find((x) => x.size === p.size)!.price, durationMin: s.durationMin };
+      });
+      const total = items.reduce((a, b) => a + b.price, 0);
+      const minutes = items.reduce((a, b) => a + b.durationMin, 0);
+      const startAt = manilaTimeOn(opts.day, opts.time);
+      await db.appointment.create({
+        data: {
+          petId: p.id,
+          groomerId: opts.groomerId,
+          startAt,
+          endAt: new Date(startAt.getTime() + minutes * 60 * 1000),
+          status: opts.status,
+          source: opts.source ?? "STAFF",
+          totalPrice: total,
+          services: { create: items },
+          payment: opts.paid
+            ? {
+                create: {
+                  subtotal: total,
+                  discount: opts.paid.discount ?? 0,
+                  amount: total - (opts.paid.discount ?? 0),
+                  method: opts.paid.method,
+                  receivedById: reception.id,
+                },
+              }
+            : undefined,
+        },
+      });
+    };
+
+    await book({ pet: "Bantay", day: today, time: "09:00", services: ["Full Groom", "Nail Trim"], groomerId: joy.id, status: "PICKED_UP", paid: { method: "GCASH" } });
+    await book({ pet: "Choco", day: today, time: "10:00", services: ["Basic Bath"], groomerId: mark.id, status: "DONE" });
+    await book({ pet: "Brownie", day: today, time: "11:30", services: ["Basic Bath", "De-shedding Treatment"], groomerId: mark.id, status: "IN_PROGRESS" });
+    await book({ pet: "Mingming", day: today, time: "13:00", services: ["Basic Bath", "Ear Cleaning"], groomerId: joy.id, status: "CONFIRMED" });
+    await book({ pet: "Luna", day: today, time: "15:00", services: ["Face, Feet & Sanitary Trim"], groomerId: joy.id, status: "CONFIRMED" });
+    await book({ pet: "Choco", day: tomorrow, time: "10:00", services: ["Full Groom"], status: "PENDING", source: "ONLINE" });
   }
 
   console.log("✔ Seed done.");

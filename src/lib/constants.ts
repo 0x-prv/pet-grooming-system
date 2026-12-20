@@ -45,3 +45,29 @@ export const STATUS_LABELS: Record<AppointmentStatus, string> = {
 
 export const PAYMENT_METHODS = ["CASH", "GCASH", "MAYA", "CARD"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+// Kulay ng bawat status (laging may kasamang text label, hindi kulay lang)
+export const STATUS_STYLES: Record<AppointmentStatus, string> = {
+  PENDING: "bg-warning-50 text-warning-700 ring-warning-200",
+  CONFIRMED: "bg-primary-50 text-primary-700 ring-primary-200",
+  CHECKED_IN: "bg-sky-50 text-sky-800 ring-sky-200",
+  IN_PROGRESS: "bg-primary-600 text-white ring-primary-600",
+  DONE: "bg-ribbon-50 text-ribbon-700 ring-ribbon-200",
+  PICKED_UP: "bg-surface-2 text-ink-500 ring-line",
+  CANCELLED: "bg-surface-2 text-ink-400 ring-line line-through",
+  NO_SHOW: "bg-danger-50 text-danger-700 ring-danger-200",
+};
+
+export const SIZE_SHORT: Record<PetSize, string> = {
+  S: "Small",
+  M: "Medium",
+  L: "Large",
+  XL: "XL",
+};
+
+export const SIZE_WEIGHT: Record<PetSize, string> = {
+  S: "hanggang 10 kg",
+  M: "10–20 kg",
+  L: "20–35 kg",
+  XL: "35 kg pataas",
+};
