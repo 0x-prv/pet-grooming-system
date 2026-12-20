@@ -49,7 +49,7 @@ export default async function DashboardPage() {
         description={formatLongDate(new Date())}
         actions={
           !isGroomer && (
-            <Link href="/appointments" className="btn-primary">
+            <Link href="/appointments/new" className="btn-primary">
               <CalendarPlus aria-hidden className="size-5" />
               Bagong booking
             </Link>
@@ -103,6 +103,7 @@ export default async function DashboardPage() {
             }))}
             openTime={open}
             closeTime={close}
+            linkBase="/appointments"
             emptyText={
               isGroomer
                 ? "Lalabas dito ang mga pet na naka-assign sa iyo."
@@ -124,7 +125,7 @@ export default async function DashboardPage() {
               <p className="text-sm text-ink-500">Online bookings na naghihintay ng approval</p>
               <p className="tabular mt-0.5 text-2xl font-extrabold text-ink-900">{pendingOnline}</p>
               {pendingOnline > 0 && (
-                <Link href="/appointments" className="mt-3 inline-block text-sm font-bold text-warning-700 hover:underline">
+                <Link href="/appointments#pending" className="mt-3 inline-block text-sm font-bold text-warning-700 hover:underline">
                   I-review ngayon
                 </Link>
               )}

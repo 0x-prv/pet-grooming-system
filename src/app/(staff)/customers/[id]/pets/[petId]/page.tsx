@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { CalendarPlus, Pencil } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs, PageHeader, SavedNotice } from "@/components/ui";
@@ -63,10 +63,16 @@ export default async function PetPage({
         title={pet.name}
         description={`Pet ni ${pet.customer.name}`}
         actions={
-          <Link href={`/customers/${id}/pets/${pet.id}/edit`} className="btn-secondary">
-            <Pencil aria-hidden className="size-4" />
-            I-edit
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/customers/${id}/pets/${pet.id}/edit`} className="btn-secondary">
+              <Pencil aria-hidden className="size-4" />
+              I-edit
+            </Link>
+            <Link href={`/appointments/new?customer=${id}&pet=${pet.id}`} className="btn-primary">
+              <CalendarPlus aria-hidden className="size-4" />
+              Mag-book
+            </Link>
+          </div>
         }
       />
       <SavedNotice message={saved === "pet" ? "Na-save ang pet." : null} />

@@ -1,4 +1,5 @@
 import { Inbox } from "lucide-react";
+import Link from "next/link";
 import { StatusBadge } from "@/components/ui";
 import { formatClock, formatTime, manilaMinutes } from "@/lib/format";
 
@@ -25,11 +26,21 @@ export function DayTimeline({
   openTime,
   closeTime,
   emptyText,
+  emptyTitle = "Wala pang appointment ngayong araw",
+  groomers,
+  linkBase,
+  showNowLine = true,
 }: {
   appointments: TimelineAppointment[];
   openTime: string;
   closeTime: string;
   emptyText: string;
+  emptyTitle?: string;
+  /** Kapag binigay, may column ang bawat groomer kahit walang appointment */
+  groomers?: { id: string; name: string }[];
+  /** Hal. "/appointments": gagawing link ang bawat block */
+  linkBase?: string;
+  showNowLine?: boolean;
 }) {
   if (appointments.length === 0) {
     return (
@@ -37,7 +48,7 @@ export function DayTimeline({
         <span className="grid size-12 place-items-center rounded-2xl bg-surface-2 text-ink-500">
           <Inbox aria-hidden className="size-6" />
         </span>
-        <p className="mt-4 font-bold text-ink-900">Wala pang appointment ngayong araw</p>
+        <p className="mt-4 font-bold text-ink-900">{emptyTitle}</p>
         <p className="mt-1 max-w-sm text-sm text-ink-500">{emptyText}</p>
       </div>
     );
@@ -55,6 +66,7 @@ export function DayTimeline({
 
   // Isang column bawat groomer, para hindi magsapawan ang sabay na appointments
   const lanesMap = new Map<string, Lane>();
+  for (const g of groomers ?? []) lanesMap.set(g.id, { id: g.id, name: g.name, items: [] });
   for (const a of appointments) {
     const key = a.groomerId ?? "none";
     if (!lanesMap.has(key)) lanesMap.set(key, { id: key, name: a.groomerName ?? "Wala pang groomer", items: [] });
@@ -66,7 +78,7 @@ export function DayTimeline({
   const multi = lanes.length > 1;
 
   const nowMin = manilaMinutes(new Date());
-  const showNow = nowMin >= openMin && nowMin <= closeMin;
+  const showNow = showNowLine && nowMin >= openMin && nowMin <= closeMin;
 
   return (
     <div>
@@ -100,7 +112,7 @@ export function DayTimeline({
           {lanes.map((lane) => (
             <ol key={lane.id} aria-label={multi ? lane.name : "Appointments"} className="relative border-l border-line">
               {lane.items.map((a) => (
-                <Block key={a.id} a={a} top={y(manilaMinutes(a.startAt))} minutes={manilaMinutes(a.endAt) - manilaMinutes(a.startAt)} compact={multi} />
+                <Block key={a.id} a={a} top={y(manilaMinutes(a.startAt))} minutes={manilaMinutes(a.endAt) - manilaMinutes(a.startAt)} compact={multi} href={linkBase ? `${linkBase}/${a.id}` : undefined} />
               ))}
             </ol>
           ))}
@@ -117,7 +129,7 @@ export function DayTimeline({
   );
 }
 
-function Block({ a, top, minutes, compact }: { a: TimelineAppointment; top: number; minutes: number; compact: boolean }) {
+function Block({ a, top, minutes, compact, href }: { a: TimelineAppointment; top: number; minutes: number; compact: boolean; href?: string }) {
   const h = Math.max((minutes / 60) * HOUR_PX - 4, 44);
   const active = a.status === "IN_PROGRESS";
   const ready = a.status === "DONE";
@@ -134,10 +146,13 @@ function Block({ a, top, minutes, compact }: { a: TimelineAppointment; top: numb
           : "border-primary-200 bg-primary-50";
 
   return (
-    <li
-      className={`absolute right-1.5 left-1.5 overflow-hidden rounded-xl border px-3 py-2 text-sm sm:right-2 sm:left-2 ${tone}`}
-      style={{ top: top + 2, height: h }}
-    >
+    <li className="absolute right-1.5 left-1.5 sm:right-2 sm:left-2" style={{ top: top + 2, height: h }}>
+      <Inner
+        href={href}
+        className={`block h-full overflow-hidden rounded-xl border px-3 py-2 text-sm ${tone} ${
+          href ? "transition-shadow duration-150 hover:shadow-md focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary-500" : ""
+        }`}
+      >
       <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
         <p className={`min-w-0 truncate font-bold ${active ? "text-white" : finished ? "text-ink-500" : "text-ink-900"}`}>
           {a.petName}
@@ -155,6 +170,17 @@ function Block({ a, top, minutes, compact }: { a: TimelineAppointment; top: numb
         {a.serviceNames.join(", ")}
       </p>
       {compact && <p className={`truncate ${active ? "text-white/85" : "text-ink-500"}`}>{a.ownerName}</p>}
+      </Inner>
     </li>
+  );
+}
+
+function Inner({ href, className, children }: { href?: string; className: string; children: React.ReactNode }) {
+  return href ? (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <div className={className}>{children}</div>
   );
 }

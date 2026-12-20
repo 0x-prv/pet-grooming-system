@@ -80,7 +80,7 @@ npm run db:reset
 - [x] **Redesign:** design system (DESIGN.md), price board sa homepage, timeline sa dashboard
 - [x] **Step 2:** Customers at pets (search, profiles, grooming history)
 - [x] **Step 3:** Services at pricing (bulk price edit, ordering, deactivate)
-- [ ] **Step 4:** Appointment calendar + customer booking calendar (`/book`)
+- [x] **Step 4:** Appointment calendar + customer booking calendar (`/book`), approve ng online bookings
 - [ ] **Step 5:** Status board
 - [ ] **Step 6:** Billing at resibo
 - [ ] **Step 7:** Dashboard at reports

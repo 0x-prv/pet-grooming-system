@@ -164,34 +164,49 @@ export function FormAlert({ state }: { state: FormState }) {
   );
 }
 
-/** Delete na may inline na kumpirmasyon (walang modal) */
-export function ConfirmDelete({
+/** Aksyon na may inline na kumpirmasyon (walang modal) */
+export function ConfirmAction({
   action,
   label,
   confirmText,
+  confirmLabel,
+  icon,
+  tone = "danger",
 }: {
   action: () => Promise<FormState>;
   label: string;
   confirmText: string;
+  confirmLabel: string;
+  icon?: ReactNode;
+  tone?: "danger" | "neutral";
 }) {
   const [asking, setAsking] = useState(false);
   const [state, formAction, pending] = useActionState<FormState>(action, {});
+  const danger = tone === "danger";
 
   return (
     <div className="space-y-3">
       {!asking ? (
-        <button type="button" onClick={() => setAsking(true)} className="btn border border-danger-200 bg-surface text-danger-700 hover:bg-danger-50">
-          <Trash2 aria-hidden className="size-4" />
+        <button
+          type="button"
+          onClick={() => setAsking(true)}
+          className={danger ? "btn border border-danger-200 bg-surface text-danger-700 hover:bg-danger-50" : "btn-secondary"}
+        >
+          {icon}
           {label}
         </button>
       ) : (
-        <div className="rounded-xl border border-danger-200 bg-danger-50 p-4">
-          <p className="font-semibold text-danger-700">{confirmText}</p>
+        <div className={`rounded-xl border p-4 ${danger ? "border-danger-200 bg-danger-50" : "border-line bg-surface-2"}`}>
+          <p className={`font-semibold ${danger ? "text-danger-700" : "text-ink-900"}`}>{confirmText}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <form action={formAction}>
-              <button type="submit" disabled={pending} className="btn bg-danger-600 text-white hover:bg-danger-700">
+              <button
+                type="submit"
+                disabled={pending}
+                className={danger ? "btn bg-danger-600 text-white hover:bg-danger-700" : "btn-primary"}
+              >
                 {pending && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
-                Oo, burahin
+                {confirmLabel}
               </button>
             </form>
             <button type="button" onClick={() => setAsking(false)} className="btn-secondary">
@@ -207,5 +222,18 @@ export function ConfirmDelete({
         </p>
       )}
     </div>
+  );
+}
+
+/** Delete na may inline na kumpirmasyon */
+export function ConfirmDelete({ action, label, confirmText }: { action: () => Promise<FormState>; label: string; confirmText: string }) {
+  return (
+    <ConfirmAction
+      action={action}
+      label={label}
+      confirmText={confirmText}
+      confirmLabel="Oo, burahin"
+      icon={<Trash2 aria-hidden className="size-4" />}
+    />
   );
 }
