@@ -1,0 +1,81 @@
+# 🐾 Pet Grooming System
+
+Web app para sa isang pet grooming shop: booking calendar para sa customers, appointments, status board, billing, at reports.
+
+**Stack:** Next.js 15 · TypeScript · Tailwind CSS · Prisma · SQLite (local)
+
+---
+
+## Paano patakbuhin sa VS Code (localhost)
+
+### Kailangan muna
+- [Node.js](https://nodejs.org) **v20 o mas bago** (LTS)
+- [Git](https://git-scm.com)
+- [VS Code](https://code.visualstudio.com)
+
+### Steps
+1. I-clone ang repo. Sa VS Code: `Ctrl+Shift+P` → **Git: Clone** → idikit ang URL ng repo.
+   O sa terminal:
+   ```bash
+   git clone https://github.com/0x-prv/pet-grooming-system.git
+   cd pet-grooming-system
+   ```
+2. Buksan ang terminal sa VS Code (`` Ctrl+` ``) at i-install ang dependencies:
+   ```bash
+   npm install
+   ```
+3. Setup (isang beses lang). Gagawa ito ng `.env`, database, at sample data:
+   ```bash
+   npm run setup
+   ```
+4. Patakbuhin:
+   ```bash
+   npm run dev
+   ```
+5. Buksan sa browser: **http://localhost:3000**
+
+### Sample na login (password: `password123`)
+| Email | Role |
+|---|---|
+| admin@shop.com | Admin (Owner) |
+| reception@shop.com | Receptionist |
+| joy@shop.com | Groomer |
+| mark@shop.com | Groomer |
+
+### Kapag may bagong update
+```bash
+git pull
+npm install
+npx prisma migrate deploy
+npm run dev
+```
+
+### Iba pang commands
+| Command | Gamit |
+|---|---|
+| `npm run db:studio` | Buksan ang database sa browser (Prisma Studio) |
+| `npm run db:reset` | Burahin lahat ng data at ibalik ang sample data |
+
+---
+
+## Mga Pages
+| URL | Para kanino |
+|---|---|
+| `/` | Public homepage ng shop |
+| `/book` | Booking calendar ng customer |
+| `/login` | Staff login |
+| `/dashboard` | Lahat ng staff |
+| `/appointments`, `/queue` | Lahat ng staff |
+| `/customers`, `/payments` | Admin, Receptionist |
+| `/services`, `/reports`, `/staff`, `/settings` | Admin lang |
+
+## Progress
+- [x] **Step 1:** Project setup, database, login per role
+- [ ] **Step 2:** Customers at pets
+- [ ] **Step 3:** Services at pricing
+- [ ] **Step 4:** Appointment calendar + customer booking calendar (`/book`)
+- [ ] **Step 5:** Status board
+- [ ] **Step 6:** Billing at resibo
+- [ ] **Step 7:** Dashboard at reports
+- [ ] **Step 8:** Staff at settings
+- [ ] **Step 9:** Testing at deploy
