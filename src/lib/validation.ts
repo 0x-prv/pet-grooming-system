@@ -115,3 +115,34 @@ export function zodErrors(error: z.ZodError): FieldErrors {
   }
   return out;
 }
+
+// ---------- Services ----------
+
+export const MAX_PRICE = 100_000;
+
+export function parsePrice(raw: string | undefined): number | string {
+  const v = (raw ?? "").replace(/[₱,\s]/g, "");
+  if (!v) return "Ilagay ang presyo";
+  if (!/^\d+$/.test(v)) return "Buong numero lang (walang sentimo)";
+  const n = Number(v);
+  if (n > MAX_PRICE) return "Masyadong mataas";
+  return n;
+}
+
+export const serviceSchema = z.object({
+  name: z.string().trim().min(1, "Ilagay ang pangalan ng service").max(80, "Masyadong mahaba"),
+  description: optionalText(160),
+  durationMin: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      const n = Number(v);
+      if (!v || !Number.isInteger(n) || n < 5 || n > 480 || n % 5 !== 0) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, message: "5 hanggang 480 minuto, pa-5 (hal. 15, 30, 45)" });
+        return z.NEVER;
+      }
+      return n;
+    }),
+  type: z.enum(["main", "addon"], { errorMap: () => ({ message: "Piliin kung service o add-on" }) }),
+  active: z.string().optional().transform((v) => v === "on"),
+}).transform(({ type, ...rest }) => ({ ...rest, isAddon: type === "addon" }));
