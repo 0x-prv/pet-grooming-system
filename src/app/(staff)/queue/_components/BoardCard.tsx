@@ -1,4 +1,4 @@
-import { AlertTriangle, Cat, Dog, MessageSquareText, Wallet } from "lucide-react";
+import { AlertTriangle, Cat, Dog, MessageSquareText, Receipt, Wallet } from "lucide-react";
 import Link from "next/link";
 import { StatusActions } from "@/components/board/StatusActions";
 import { formatDuration, formatTime } from "@/lib/format";
@@ -23,6 +23,7 @@ export type CardData = {
   groomerName: string | null;
   services: string[];
   paid: boolean;
+  payHref: string | null;
   link: string | null;
   next: { to: string; label: string } | null;
   back: { to: string; label: string } | null;
@@ -127,9 +128,19 @@ export function BoardCard({ card: c, now, showGroomer, shopName }: { card: CardD
         </div>
       )}
 
-      {(c.next || c.back) && (
-        <div className="mt-3 border-t border-line pt-3">
-          <StatusActions id={c.id} status={c.status} next={c.next} back={c.back} petName={c.petName} compact />
+      {(c.next || c.back || c.payHref) && (
+        <div className="mt-3 flex items-start gap-2 border-t border-line pt-3">
+          {c.payHref && (
+            <Link href={c.payHref} aria-label={`Bayaran: ${c.petName}`} className="btn-primary flex-1 whitespace-nowrap">
+              <Receipt aria-hidden className="size-4" />
+              Bayaran
+            </Link>
+          )}
+          {(c.next || c.back) && (
+            <div className={c.payHref ? "shrink-0" : "flex-1"}>
+              <StatusActions id={c.id} status={c.status} next={c.next} back={c.back} petName={c.petName} compact={!!(c.next || c.payHref)} />
+            </div>
+          )}
         </div>
       )}
     </article>

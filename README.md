@@ -82,7 +82,7 @@ npm run db:reset
 - [x] **Step 3:** Services at pricing (bulk price edit, ordering, deactivate)
 - [x] **Step 4:** Appointment calendar + customer booking calendar (`/book`), approve ng online bookings
 - [x] **Step 5:** Status board (check in → grooming → ready → pickup, walk-in, auto-refresh)
-- [ ] **Step 6:** Billing at resibo
+- [x] **Step 6:** Billing at resibo (checkout, discount, cash/GCash/Maya/card, printable na resibo, payments report)
 - [ ] **Step 7:** Dashboard at reports
 - [ ] **Step 8:** Staff at settings
 - [ ] **Step 9:** Testing at deploy

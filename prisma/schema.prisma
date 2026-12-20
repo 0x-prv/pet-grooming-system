@@ -127,6 +127,9 @@ model Payment {
   amount        Int // subtotal - discount
   method        String // CASH | GCASH | MAYA | CARD
   reference     String? // GCash/Maya ref no.
+  receiptNo     Int?     @unique // numero ng resibo (1, 2, 3...)
+  discountNote  String? // hal. "Senior", "Suki"
+  tendered      Int? // perang inabot (cash), para sa sukli sa resibo
   paidAt        DateTime @default(now())
   receivedById  String?
 

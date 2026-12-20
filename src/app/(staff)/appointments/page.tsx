@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { formatClock, formatLongDate, formatShortDate, formatTime, peso } from "@/lib/format";
 import { rolesFor } from "@/lib/nav";
 import { DayTimeline } from "../dashboard/DayTimeline";
-import { DateJump } from "./_components/DateJump";
+import { DateJump } from "@/components/DateJump";
 
 export const metadata = { title: "Appointments" };
 

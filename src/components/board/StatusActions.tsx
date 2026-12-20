@@ -74,10 +74,10 @@ export function StatusActions({
             disabled={pending}
             title={back.label}
             aria-label={`${back.label}: ${petName}`}
-            className={`btn-ghost min-h-11 shrink-0 px-3 text-ink-500 ${next ? "" : "w-full"}`}
+            className={`btn-ghost min-h-11 shrink-0 px-3 text-ink-500 ${next || compact ? "" : "w-full"}`}
           >
             {busy === back.to ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Undo2 aria-hidden className="size-4" />}
-            <span className={next && compact ? "sr-only" : ""}>Ibalik</span>
+            <span className={compact ? "sr-only" : ""}>Ibalik</span>
           </button>
         )}
       </div>

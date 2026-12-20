@@ -1,10 +1,11 @@
-import { Ban, CalendarClock, Clock, Globe, Pencil, Phone, Store, UserX } from "lucide-react";
+import { Ban, CalendarClock, CircleCheck, Clock, Globe, Pencil, Phone, Receipt, Store, UserX } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmAction } from "@/components/forms";
 import { Breadcrumbs, PageHeader, SavedNotice, StatusBadge } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { checkSlot, getGroomers, ymdOf } from "@/lib/availability";
+import { PAYMENT_LABELS, receiptLabel, type PaymentMethod } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { formatDuration, formatLongDate, formatTime, peso } from "@/lib/format";
 import { rolesFor } from "@/lib/nav";
@@ -21,6 +22,7 @@ const SAVED: Record<string, string> = {
   approved: "Na-approve ang booking. Confirmed na ito.",
   cancelled: "Na-cancel ang booking.",
   noshow: "Minarkahang no-show ang booking.",
+  "payment-deleted": "Nabura ang bayad. Hindi pa bayad ulit ang booking na ito.",
 };
 
 const SOURCE: Record<string, { label: string; icon: typeof Globe }> = {
@@ -52,6 +54,7 @@ export default async function AppointmentPage({
       pet: { include: { customer: true } },
       groomer: true,
       services: { include: { service: true }, orderBy: { service: { sortOrder: "asc" } } },
+      payment: { select: { id: true, amount: true, method: true, receiptNo: true, paidAt: true } },
     },
   });
   if (!a || (isGroomer && a.groomerId !== user.id)) notFound();
@@ -76,7 +79,9 @@ export default async function AppointmentPage({
   // Status Board: ngayong araw lang puwedeng i-update
   const isToday = ymdOf(a.startAt) === ymdOf(now);
   const bs = isBoardStatus(a.status) ? a.status : null;
-  const nextMove = isToday && bs && NEXT[bs] && canMove(user, a, NEXT[bs]!.to) ? NEXT[bs]! : null;
+  const nextCandidate = isToday && bs && NEXT[bs] && canMove(user, a, NEXT[bs]!.to) ? NEXT[bs]! : null;
+  // Hindi pa bayad: nasa "Bayad" na section ang susunod na hakbang
+  const nextMove = nextCandidate?.to === "PICKED_UP" && !a.payment ? null : nextCandidate;
   const backMove = isToday && bs && BACK[bs] && canMove(user, a, BACK[bs]!.to) ? BACK[bs]! : null;
   const steps = [
     { label: "Dumating", at: a.checkedInAt },
@@ -84,6 +89,8 @@ export default async function AppointmentPage({
     { label: "Natapos", at: a.doneAt },
     { label: "Na-pickup", at: a.pickedUpAt },
   ].filter((x) => x.at);
+
+  const payable = !isGroomer && !["PENDING", "CANCELLED", "NO_SHOW"].includes(a.status);
 
   const source = SOURCE[a.source] ?? SOURCE.STAFF;
   const SourceIcon = source.icon;
@@ -223,6 +230,38 @@ export default async function AppointmentPage({
                   : "Piliin kung sinong groomer ang hahawak, saka i-approve."}
               </p>
               <ApproveForm action={approveAppointment.bind(null, id)} groomers={freeGroomers} />
+            </section>
+          )}
+
+          {!isGroomer && (a.payment || payable) && (
+            <section aria-labelledby="pay-heading" className="panel p-5">
+              <h2 id="pay-heading" className="font-extrabold">
+                Bayad
+              </h2>
+              {a.payment ? (
+                <>
+                  <p className="mt-2 flex items-center gap-2 font-bold text-success-700">
+                    <CircleCheck aria-hidden className="size-5" />
+                    Bayad na · <span className="tabular">{peso(a.payment.amount)}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-ink-500">
+                    {PAYMENT_LABELS[a.payment.method as PaymentMethod] ?? a.payment.method} · {receiptLabel(a.payment.receiptNo)} ·{" "}
+                    {formatTime(a.payment.paidAt)}
+                  </p>
+                  <Link href={`/payments/${a.payment.id}/receipt`} className="btn-secondary mt-3 w-full">
+                    <Receipt aria-hidden className="size-4" />
+                    Tingnan ang resibo
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm text-warning-700">Hindi pa bayad.</p>
+                  <Link href={`/appointments/${a.id}/pay`} className="btn-primary mt-3 w-full">
+                    <Receipt aria-hidden className="size-4" />
+                    Bayaran · {peso(a.totalPrice)}
+                  </Link>
+                </>
+              )}
             </section>
           )}
 

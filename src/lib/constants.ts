@@ -46,6 +46,21 @@ export const STATUS_LABELS: Record<AppointmentStatus, string> = {
 export const PAYMENT_METHODS = ["CASH", "GCASH", "MAYA", "CARD"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
+export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
+  CASH: "Cash",
+  GCASH: "GCash",
+  MAYA: "Maya",
+  CARD: "Card",
+};
+
+/** Mga mungkahing dahilan ng discount */
+export const DISCOUNT_NOTES = ["Senior", "PWD", "Suki", "Promo", "Pang-ilang pet"];
+
+/** "No. 000012" */
+export function receiptLabel(n: number | null | undefined) {
+  return n ? `No. ${String(n).padStart(6, "0")}` : "No. —";
+}
+
 // Kulay ng bawat status (laging may kasamang text label, hindi kulay lang)
 export const STATUS_STYLES: Record<AppointmentStatus, string> = {
   PENDING: "bg-warning-50 text-warning-700 ring-warning-200",

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 
 /** Tumalon sa ibang petsa */
-export function DateJump({ value }: { value: string }) {
+export function DateJump({ value, basePath = "/appointments" }: { value: string; basePath?: string }) {
   const router = useRouter();
   return (
     <>
@@ -16,7 +16,7 @@ export function DateJump({ value }: { value: string }) {
         value={value}
         onChange={(e) => {
           const v = e.currentTarget.value;
-          if (v) router.push(`/appointments?date=${v}`);
+          if (v) router.push(`${basePath}?date=${v}`);
         }}
         className="input w-auto"
       />

@@ -95,10 +95,15 @@ export async function updateAppointment(id: string, _prev: FormState, fd: FormDa
   if (!parsed.success) return { errors: zodErrors(parsed.error), values };
   const d = parsed.data;
 
-  const current = await db.appointment.findUnique({ where: { id }, include: { services: true, pet: true } });
+  const current = await db.appointment.findUnique({ where: { id }, include: { services: true, pet: true, payment: { select: { id: true } } } });
   if (!current) return { message: "Hindi na makita ang appointment." };
   if (["CANCELLED", "PICKED_UP", "NO_SHOW"].includes(current.status)) {
     return { message: "Hindi na puwedeng baguhin ang appointment na ito." };
+  }
+
+  const oldIds = current.services.map((s) => s.serviceId).sort().join(",");
+  if (current.payment && oldIds !== [...d.serviceIds].sort().join(",")) {
+    return { errors: { serviceIds: "Bayad na ang booking na ito kaya hindi na mababago ang services. Puwede pa ring i-reschedule." }, values };
   }
 
   const services = await loadServices(d.serviceIds, current.pet.size);

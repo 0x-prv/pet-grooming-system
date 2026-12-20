@@ -125,6 +125,7 @@ async function main() {
     const { start: today } = manilaDayRange();
     const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
 
+    let receiptNo = 0;
     const book = async (opts: {
       pet: string;
       day: Date;
@@ -171,6 +172,9 @@ async function main() {
                   discount: opts.paid.discount ?? 0,
                   amount: total - (opts.paid.discount ?? 0),
                   method: opts.paid.method,
+                  reference: opts.paid.method === "CASH" ? null : "1009 234 5678",
+                  receiptNo: ++receiptNo,
+                  paidAt: new Date(endAt.getTime() + 10 * 60 * 1000),
                   receivedById: reception.id,
                 },
               }

@@ -53,7 +53,10 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
   const cards: CardData[] = rows.map((a) => {
     const s = a.status as BoardStatus;
     const mine = !isGroomer || a.groomerId === user.id;
-    const next = NEXT[s] && canMove(user, a, NEXT[s]!.to) ? { to: NEXT[s]!.to, label: NEXT[s]!.label } : null;
+    let next = NEXT[s] && canMove(user, a, NEXT[s]!.to) ? { to: NEXT[s]!.to, label: NEXT[s]!.label } : null;
+    // Hindi pa bayad: "Bayaran" muna bago "Na-pickup"
+    const payHref = next?.to === "PICKED_UP" && !a.payment ? `/appointments/${a.id}/pay` : null;
+    if (payHref) next = null;
     const back = BACK[s] && canMove(user, a, BACK[s]!.to) ? { to: BACK[s]!.to, label: BACK[s]!.label } : null;
     return {
       id: a.id,
@@ -74,6 +77,7 @@ export default async function QueuePage({ searchParams }: { searchParams: Promis
       groomerName: a.groomer?.name ?? null,
       services: a.services.map((x) => x.service.name),
       paid: !!a.payment,
+      payHref,
       link: mine ? `/appointments/${a.id}` : null,
       next,
       back,

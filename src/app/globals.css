@@ -128,3 +128,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Pag-print (resibo): puting background, walang anino, maliit na margin */
+@media print {
+  @page {
+    margin: 8mm;
+  }
+  body {
+    background: #fff !important;
+  }
+}

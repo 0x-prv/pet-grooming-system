@@ -110,7 +110,7 @@ export function Sidebar({
   return (
     <>
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-ink-900 px-4 py-3 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-ink-900 px-4 py-3 lg:hidden print:hidden">
         <BrandMark name={shopName} tone="dark" />
         <button
           type="button"
@@ -131,7 +131,7 @@ export function Sidebar({
       )}
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-ink-900 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-ink-900 lg:flex print:hidden">
         <div className="px-5 pt-5 pb-2">
           <BrandMark name={shopName} tone="dark" />
         </div>
