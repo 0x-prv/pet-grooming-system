@@ -1,10 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
+import { loadEnvFile } from "node:process";
+
+try {
+  loadEnvFile(".env");
+} catch {}
+const E2E_DB = process.env.E2E_DATABASE_URL ?? "";
 
 const PORT = 3100;
 
 /**
  * End-to-end tests: binubuksan ang totoong app sa browser.
- * Gumagamit ng sariling database (prisma/e2e.db) at production build.
+ * Gumagamit ng hiwalay na database (E2E_DATABASE_URL sa .env, buburahin ang laman nito) at production build.
  * Patakbuhin: npm run test:e2e  (ihinto muna ang `npm run dev`, pareho silang gumagamit ng .next)
  */
 export default defineConfig({
@@ -31,7 +37,9 @@ export default defineConfig({
     stdout: "ignore",
     stderr: "pipe",
     env: {
-      DATABASE_URL: "file:./e2e.db",
+      E2E_DATABASE_URL: E2E_DB,
+      DATABASE_URL: E2E_DB,
+      DIRECT_URL: E2E_DB,
       SESSION_SECRET: process.env.SESSION_SECRET ?? "e2e-test-secret-hindi-para-sa-production-0123456789",
     },
   },

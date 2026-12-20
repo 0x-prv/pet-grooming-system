@@ -14,9 +14,9 @@ export async function GET(req: NextRequest) {
   const customers = await db.customer.findMany({
     where: {
       OR: [
-        { name: { contains: q } },
+        { name: { contains: q, mode: "insensitive" as const } },
         ...(digits.length >= 3 ? [{ phone: { contains: digits.replace(/^63/, "0") } }] : []),
-        { pets: { some: { name: { contains: q } } } },
+        { pets: { some: { name: { contains: q, mode: "insensitive" as const } } } },
       ],
     },
     orderBy: { name: "asc" },

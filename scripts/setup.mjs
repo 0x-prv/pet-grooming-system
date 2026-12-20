@@ -16,6 +16,12 @@ if (!existsSync(".env")) {
   console.log("• May .env na, hindi ginalaw");
 }
 
+const url = readFileSync(".env", "utf8").match(/^DATABASE_URL="(.*)"/m)?.[1] ?? "";
+if (!url.startsWith("postgres") || url.includes("USER:PASSWORD")) {
+  console.error("\n✖ Ilagay muna sa .env ang DATABASE_URL at DIRECT_URL galing sa Neon, tapos patakbuhin ulit: npm run setup");
+  process.exit(1);
+}
+
 const run = (cmd) => execSync(cmd, { stdio: "inherit" });
 run("npx prisma migrate deploy");
 run("npx prisma generate");

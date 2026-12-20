@@ -1,14 +1,16 @@
 // Pet Grooming System — database schema
-// SQLite para sa local development. Papalitan ng PostgreSQL pag-deploy.
-// Ang SQLite ay walang enum, kaya String ang gamit; ang valid values ay nasa src/lib/constants.ts
+// PostgreSQL (Neon). Ang status/role/etc. ay String; ang valid values ay nasa src/lib/constants.ts
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // native: sa computer mo; rhel-openssl-3.0.x: sa Netlify Functions
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // pooled connection (may "-pooler" sa host)
+  directUrl = env("DIRECT_URL") // direct connection, para sa migrations
 }
 
 model User {
@@ -153,4 +155,12 @@ model ShopSettings {
   openDays      String  @default("1,2,3,4,5,6") // 0=Linggo ... 6=Sabado
   slotMinutes   Int     @default(30)
   onlineBooking Boolean @default(true) // naka-on ba ang /book
+}
+
+// Bilang ng subok (login, online booking) para sa limitasyon.
+// Nasa database dahil sa Netlify, walang iisang server na may sariling memory.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
 }

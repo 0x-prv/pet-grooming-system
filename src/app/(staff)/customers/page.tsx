@@ -23,13 +23,12 @@ export default async function CustomersPage({
   const page = Math.max(1, Number(params.page) || 1);
   const digits = q.replace(/\D/g, "");
 
-  // Paalala: sa SQLite, case-insensitive na ang `contains`. Sa PostgreSQL, idagdag ang mode: "insensitive".
   const where = q
     ? {
         OR: [
-          { name: { contains: q } },
+          { name: { contains: q, mode: "insensitive" as const } },
           ...(digits.length >= 3 ? [{ phone: { contains: digits.replace(/^63/, "0") } }] : []),
-          { pets: { some: { name: { contains: q } } } },
+          { pets: { some: { name: { contains: q, mode: "insensitive" as const } } } },
         ],
       }
     : {};

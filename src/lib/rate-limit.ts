@@ -1,39 +1,12 @@
+import "server-only";
+import { db } from "./db";
+
 /**
- * Simpleng limitasyon sa dami ng subok (nasa memory ng server).
- * Sapat para sa isang shop na may isang server; nare-reset kapag nag-restart ang app.
+ * Limitasyon sa dami ng subok (login, online booking).
+ * Nasa database ang bilang, dahil sa Netlify ay maraming maliliit na server na walang pinagsasaluhang memory.
  */
-type Entry = { count: number; resetAt: number };
-const buckets = new Map<string, Entry>();
-
 export type Limit = { max: number; windowMs: number };
-
-/** Itala ang isang subok. `ok: false` kapag lampas na; `retryAfter` sa segundo. */
-export function hit(key: string, limit: Limit, now = Date.now()): { ok: boolean; retryAfter: number } {
-  // Linisin paminsan-minsan para hindi lumaki ang memory
-  if (buckets.size > 5000) for (const [k, e] of buckets) if (e.resetAt <= now) buckets.delete(k);
-
-  const e = buckets.get(key);
-  if (!e || e.resetAt <= now) {
-    buckets.set(key, { count: 1, resetAt: now + limit.windowMs });
-    return { ok: true, retryAfter: 0 };
-  }
-  e.count += 1;
-  return e.count > limit.max ? { ok: false, retryAfter: Math.ceil((e.resetAt - now) / 1000) } : { ok: true, retryAfter: 0 };
-}
-
-export function clear(key: string) {
-  buckets.delete(key);
-}
-
-/** IP ng bisita (galing sa proxy headers ng hosting) */
-export function clientIp(h: Headers) {
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
-}
-
-export function minutesLabel(seconds: number) {
-  const m = Math.ceil(seconds / 60);
-  return m <= 1 ? "1 minuto" : `${m} minuto`;
-}
+export type Verdict = { ok: boolean; retryAfter: number };
 
 export const LIMITS = {
   /** Maling login para sa isang email mula sa isang IP */
@@ -45,3 +18,42 @@ export const LIMITS = {
   /** Online booking mula sa isang IP */
   bookingPerIp: { max: 5, windowMs: 60 * 60_000 },
 } satisfies Record<string, Limit>;
+
+/** Pasya batay sa bilang matapos itala ang subok; `retryAfter` sa segundo */
+export function verdict(count: number, resetAt: Date, limit: Limit, now = Date.now()): Verdict {
+  return count > limit.max ? { ok: false, retryAfter: Math.max(1, Math.ceil((resetAt.getTime() - now) / 1000)) } : { ok: true, retryAfter: 0 };
+}
+
+/** Itala ang isang subok at alamin kung lampas na (atomic, kaya ligtas kahit sabay-sabay) */
+export async function hit(key: string, limit: Limit): Promise<Verdict> {
+  const now = new Date();
+  const resetAt = new Date(now.getTime() + limit.windowMs);
+  const rows = await db.$queryRaw<{ count: number; resetAt: Date }[]>`
+    INSERT INTO "RateLimit" ("key", "count", "resetAt") VALUES (${key}, 1, ${resetAt})
+    ON CONFLICT ("key") DO UPDATE SET
+      "count"   = CASE WHEN "RateLimit"."resetAt" <= ${now} THEN 1 ELSE "RateLimit"."count" + 1 END,
+      "resetAt" = CASE WHEN "RateLimit"."resetAt" <= ${now} THEN EXCLUDED."resetAt" ELSE "RateLimit"."resetAt" END
+    RETURNING "count", "resetAt"`;
+  // Linisin paminsan-minsan ang mga luma na
+  if (Math.random() < 0.02) await db.rateLimit.deleteMany({ where: { resetAt: { lt: now } } });
+  return verdict(rows[0].count, rows[0].resetAt, limit, now.getTime());
+}
+
+export async function clear(key: string) {
+  await db.rateLimit.deleteMany({ where: { key } });
+}
+
+/** IP ng bisita. Sa Netlify, ang x-nf-client-connection-ip ang hindi napepeke. */
+export function clientIp(h: Headers) {
+  return (
+    h.get("x-nf-client-connection-ip") ||
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip") ||
+    "local"
+  );
+}
+
+export function minutesLabel(seconds: number) {
+  const m = Math.ceil(seconds / 60);
+  return m <= 1 ? "1 minuto" : `${m} minuto`;
+}

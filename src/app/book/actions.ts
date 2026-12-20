@@ -56,7 +56,7 @@ export async function createOnlineBooking(_prev: FormState, fd: FormData): Promi
   const values = formValues(fd);
   // Honeypot: ang tao ay hindi makakakita ng field na ito
   if (values.website) return { message: "Hindi na-submit ang booking. Subukan ulit." };
-  const limit = hit(`book:${clientIp(await headers())}`, LIMITS.bookingPerIp);
+  const limit = await hit(`book:${clientIp(await headers())}`, LIMITS.bookingPerIp);
   if (!limit.ok) {
     return { message: `Marami nang booking mula sa device na ito. Subukan ulit pagkalipas ng ${minutesLabel(limit.retryAfter)}, o tumawag sa shop.`, values };
   }

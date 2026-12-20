@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { csvCell } from "@/lib/csv";
-import { LIMITS, clear, clientIp, hit } from "@/lib/rate-limit";
+import { clientIp, verdict } from "@/lib/rate-limit";
 import { parsePeriod } from "@/lib/reports";
 import { canMove } from "@/lib/status-flow";
 
@@ -50,21 +50,15 @@ describe("parsePeriod", () => {
 });
 
 describe("rate limit", () => {
-  it("hinaharang pagkalampas ng max, at bumabalik pagkatapos ng window", () => {
-    const lim = { max: 2, windowMs: 1000 };
-    expect(hit("t1", lim, 0).ok).toBe(true);
-    expect(hit("t1", lim, 10).ok).toBe(true);
-    const blocked = hit("t1", lim, 20);
-    expect(blocked).toEqual({ ok: false, retryAfter: 1 });
-    expect(hit("t1", lim, 1001).ok).toBe(true);
+  const lim = { max: 2, windowMs: 60_000 };
+  it("pinapayagan hanggang max, tapos hinaharang na may oras ng paghihintay", () => {
+    const reset = new Date(90_000);
+    expect(verdict(1, reset, lim, 0)).toEqual({ ok: true, retryAfter: 0 });
+    expect(verdict(2, reset, lim, 0)).toEqual({ ok: true, retryAfter: 0 });
+    expect(verdict(3, reset, lim, 30_000)).toEqual({ ok: false, retryAfter: 60 });
   });
-  it("clear ay nire-reset ang bilang", () => {
-    for (let i = 0; i < LIMITS.loginPerAccount.max; i++) hit("t2", LIMITS.loginPerAccount);
-    expect(hit("t2", LIMITS.loginPerAccount).ok).toBe(false);
-    clear("t2");
-    expect(hit("t2", LIMITS.loginPerAccount).ok).toBe(true);
-  });
-  it("kinukuha ang IP mula sa proxy headers", () => {
+  it("kinukuha ang IP mula sa headers ng hosting", () => {
+    expect(clientIp(new Headers({ "x-nf-client-connection-ip": "9.9.9.9", "x-forwarded-for": "1.1.1.1" }))).toBe("9.9.9.9");
     expect(clientIp(new Headers({ "x-forwarded-for": "1.2.3.4, 10.0.0.1" }))).toBe("1.2.3.4");
     expect(clientIp(new Headers({ "x-real-ip": "5.6.7.8" }))).toBe("5.6.7.8");
     expect(clientIp(new Headers())).toBe("local");

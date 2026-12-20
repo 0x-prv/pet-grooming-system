@@ -20,9 +20,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   // Pigilan ang paulit-ulit na paghula ng password
   const ip = clientIp(await headers());
   const accountKey = `login:${ip}:${email}`;
-  const perIp = hit(`login-ip:${ip}`, LIMITS.loginPerIp);
-  const perAccount = hit(accountKey, LIMITS.loginPerAccount);
-  const perEmail = hit(`login-email:${email}`, LIMITS.loginPerEmail);
+  const [perIp, perAccount, perEmail] = await Promise.all([
+    hit(`login-ip:${ip}`, LIMITS.loginPerIp),
+    hit(accountKey, LIMITS.loginPerAccount),
+    hit(`login-email:${email}`, LIMITS.loginPerEmail),
+  ]);
   if (!perIp.ok || !perAccount.ok || !perEmail.ok) {
     const wait = Math.max(perIp.retryAfter, perAccount.retryAfter, perEmail.retryAfter);
     return { error: `Masyadong maraming subok. Maghintay ng ${minutesLabel(wait)} bago mag-login ulit.` };
@@ -31,8 +33,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const user = await db.user.findUnique({ where: { email } });
   const ok = user && user.active && (await bcrypt.compare(password, user.passwordHash));
   if (!ok) return { error: "Mali ang email o password." };
-  clear(accountKey);
-  clear(`login-email:${email}`);
+  await Promise.all([clear(accountKey), clear(`login-email:${email}`)]);
 
   const token = await signSession({ userId: user.id, name: user.name, role: user.role as Role, v: user.sessionVersion });
   (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions);
