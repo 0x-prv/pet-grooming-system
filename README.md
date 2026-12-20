@@ -81,7 +81,7 @@ npm run db:reset
 - [x] **Step 2:** Customers at pets (search, profiles, grooming history)
 - [x] **Step 3:** Services at pricing (bulk price edit, ordering, deactivate)
 - [x] **Step 4:** Appointment calendar + customer booking calendar (`/book`), approve ng online bookings
-- [ ] **Step 5:** Status board
+- [x] **Step 5:** Status board (check in → grooming → ready → pickup, walk-in, auto-refresh)
 - [ ] **Step 6:** Billing at resibo
 - [ ] **Step 7:** Dashboard at reports
 - [ ] **Step 8:** Staff at settings

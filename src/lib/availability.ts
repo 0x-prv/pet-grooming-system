@@ -136,14 +136,21 @@ export type SlotQuery = {
   excludeId?: string;
   /** Online booking: may lead time at limitasyon ng araw */
   online?: boolean;
+  /** Huwag tanggihan ang oras na lumipas na (hal. ine-edit ang nasimulang booking nang hindi binabago ang oras) */
+  allowPast?: boolean;
 };
+
+/** Staff: puwede pang i-book ang slot na kasisimula lang (para sa walk-in) */
+const STAFF_GRACE_MINUTES = 30;
 
 function bounds(online: boolean) {
   const now = new Date();
   const today = ymdOf(now);
   return {
     today,
-    notBefore: online ? new Date(now.getTime() + ONLINE_LEAD_MINUTES * 60_000) : now,
+    notBefore: online
+      ? new Date(now.getTime() + ONLINE_LEAD_MINUTES * 60_000)
+      : new Date(now.getTime() - STAFF_GRACE_MINUTES * 60_000),
     lastDay: online ? addDays(today, ONLINE_WINDOW_DAYS) : addDays(today, 366),
   };
 }
@@ -154,7 +161,7 @@ export async function getDaySlots(q: SlotQuery): Promise<Slot[]> {
   const [hours, groomers] = await Promise.all([getShopHours(), getGroomers()]);
   const from = dayStart(q.ymd);
   const busy = await loadBusy(from, new Date(from.getTime() + DAY_MS), q.excludeId);
-  return slotsForDay({ ...q, hours, groomers, busy, notBefore });
+  return slotsForDay({ ...q, hours, groomers, busy, notBefore: q.allowPast ? new Date(0) : notBefore });
 }
 
 /** Estado ng bawat araw sa isang buwan ("YYYY-MM"), para sa calendar */
@@ -187,6 +194,7 @@ export async function checkSlot(q: {
   groomerId?: string | null;
   excludeId?: string;
   online?: boolean;
+  allowPast?: boolean;
 }): Promise<{ ok: true; groomerIds: string[] } | { ok: false; reason: string }> {
   const ymd = ymdOf(q.startAt);
   const slots = await getDaySlots({
@@ -195,6 +203,7 @@ export async function checkSlot(q: {
     groomerId: q.groomerId ?? undefined,
     excludeId: q.excludeId,
     online: q.online,
+    allowPast: q.allowPast,
   });
   const slot = slots.find((s) => s.startAt === q.startAt.toISOString());
   if (!slot) {

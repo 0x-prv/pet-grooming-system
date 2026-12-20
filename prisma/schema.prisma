@@ -80,18 +80,23 @@ model ServicePrice {
 }
 
 model Appointment {
-  id         String   @id @default(cuid())
-  petId      String
-  groomerId  String?
-  startAt    DateTime
-  endAt      DateTime
+  id          String    @id @default(cuid())
+  petId       String
+  groomerId   String?
+  startAt     DateTime
+  endAt       DateTime
   // PENDING | CONFIRMED | CHECKED_IN | IN_PROGRESS | DONE | PICKED_UP | CANCELLED | NO_SHOW
-  status     String   @default("PENDING")
-  source     String   @default("STAFF") // STAFF | ONLINE | WALK_IN
-  notes      String?
-  totalPrice Int      @default(0)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  status      String    @default("PENDING")
+  source      String    @default("STAFF") // STAFF | ONLINE | WALK_IN
+  notes       String?
+  totalPrice  Int       @default(0)
+  // Oras ng bawat hakbang sa Status Board
+  checkedInAt DateTime?
+  startedAt   DateTime?
+  doneAt      DateTime?
+  pickedUpAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   pet      Pet                  @relation(fields: [petId], references: [id], onDelete: Cascade)
   groomer  User?                @relation("GroomerAppointments", fields: [groomerId], references: [id])

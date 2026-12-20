@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ConfirmAction } from "@/components/forms";
 import { Breadcrumbs, PageHeader, SavedNotice, StatusBadge } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { checkSlot, getGroomers } from "@/lib/availability";
+import { checkSlot, getGroomers, ymdOf } from "@/lib/availability";
 import { db } from "@/lib/db";
 import { formatDuration, formatLongDate, formatTime, peso } from "@/lib/format";
 import { rolesFor } from "@/lib/nav";
@@ -12,6 +12,8 @@ import { formatPhone } from "@/lib/validation";
 import { PetNotes, SpeciesIcon, petFacts } from "../../customers/_components/PetSummary";
 import { approveAppointment, cancelAppointment, markNoShow } from "../actions";
 import { ApproveForm } from "../_components/ApproveForm";
+import { StatusActions } from "@/components/board/StatusActions";
+import { BACK, NEXT, canMove, isBoardStatus } from "@/lib/status-flow";
 
 const SAVED: Record<string, string> = {
   created: "Na-save ang booking.",
@@ -71,6 +73,18 @@ export default async function AppointmentPage({
     freeGroomers = groomers.filter((_, i) => checks[i].ok);
   }
 
+  // Status Board: ngayong araw lang puwedeng i-update
+  const isToday = ymdOf(a.startAt) === ymdOf(now);
+  const bs = isBoardStatus(a.status) ? a.status : null;
+  const nextMove = isToday && bs && NEXT[bs] && canMove(user, a, NEXT[bs]!.to) ? NEXT[bs]! : null;
+  const backMove = isToday && bs && BACK[bs] && canMove(user, a, BACK[bs]!.to) ? BACK[bs]! : null;
+  const steps = [
+    { label: "Dumating", at: a.checkedInAt },
+    { label: "Sinimulan", at: a.startedAt },
+    { label: "Natapos", at: a.doneAt },
+    { label: "Na-pickup", at: a.pickedUpAt },
+  ].filter((x) => x.at);
+
   const source = SOURCE[a.source] ?? SOURCE.STAFF;
   const SourceIcon = source.icon;
   const customer = a.pet.customer;
@@ -121,6 +135,27 @@ export default async function AppointmentPage({
                 <dd className={`font-bold ${a.groomer ? "text-ink-900" : "text-warning-700"}`}>{a.groomer?.name ?? "Wala pa"}</dd>
               </div>
             </dl>
+            {steps.length > 0 && (
+              <ol aria-label="Oras ng bawat hakbang" className="mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-4 text-sm">
+                {steps.map((st) => (
+                  <li key={st.label}>
+                    <span className="text-ink-500">{st.label} </span>
+                    <span className="tabular font-bold text-ink-900">{formatTime(st.at!)}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {(nextMove || backMove) && (
+              <div className="mt-5 border-t border-line pt-4 sm:max-w-sm">
+                <StatusActions
+                  id={a.id}
+                  status={a.status}
+                  next={nextMove && { to: nextMove.to, label: nextMove.label }}
+                  back={backMove && { to: backMove.to, label: backMove.label }}
+                  petName={a.pet.name}
+                />
+              </div>
+            )}
             {a.notes && (
               <div className="mt-5 rounded-xl bg-surface-2 px-4 py-3">
                 <p className="text-sm text-ink-500">Notes sa booking</p>

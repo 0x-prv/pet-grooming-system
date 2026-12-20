@@ -46,6 +46,7 @@ export function AppointmentEditor({
   initial,
   excludeId,
   keepUnassigned,
+  walkIn,
 }: {
   action: Action;
   services: EditorService[];
@@ -66,6 +67,8 @@ export function AppointmentEditor({
   excludeId?: string;
   /** Pending online booking: puwedeng walang groomer */
   keepUnassigned?: boolean;
+  /** Walk-in: ngayong araw lang, diretso sa check-in */
+  walkIn?: boolean;
 }) {
   const [state, onSubmit, pending] = useFormAction<FormState>(action, {});
 
@@ -85,7 +88,7 @@ export function AppointmentEditor({
 
   const startDay = initial.startAt ? manilaYmd(initial.startAt) : (initial.date ?? null);
   const [month, setMonth] = useState((startDay ?? today).slice(0, 7));
-  const [day, setDay] = useState<string | null>(startDay && startDay >= today ? startDay : null);
+  const [day, setDay] = useState<string | null>(walkIn ? today : startDay && startDay >= today ? startDay : null);
   const [slot, setSlot] = useState<Slot | null>(
     initial.startAt ? { time: "", startAt: new Date(initial.startAt).toISOString(), groomerIds: [] } : null,
   );
@@ -104,6 +107,7 @@ export function AppointmentEditor({
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6 xl:grid-cols-[1fr_19rem] xl:items-start">
+      {walkIn && <input type="hidden" name="walkin" value="1" />}
       <div className="space-y-6">
         <FormAlert state={state} />
 
@@ -229,7 +233,7 @@ export function AppointmentEditor({
           <input type="hidden" name="serviceIds" value={serviceIds.join(",")} />
         </Section>
 
-        <Section title="Groomer, petsa at oras">
+        <Section title={walkIn ? "Groomer at oras" : "Groomer, petsa at oras"}>
           <div className="mb-5 sm:max-w-xs">
             <label htmlFor="groomerId" className="label">
               Groomer
@@ -253,6 +257,18 @@ export function AppointmentEditor({
           {duration === 0 ? (
             <p className="text-sm text-ink-500">Pumili muna ng service para makita ang mga bakanteng oras.</p>
           ) : (
+            walkIn ? (
+              <div>
+                <p className="mb-3 font-extrabold text-ink-900">Ngayong araw, {longDateLabel(today)}</p>
+                <SlotPicker
+                  slots={slots}
+                  loading={slotsLoading}
+                  selected={effectiveSlot?.startAt ?? null}
+                  onSelect={setSlot}
+                  emptyText="Wala nang bakanteng oras ngayong araw para sa services na ito."
+                />
+              </div>
+            ) : (
             <div className="grid gap-6 lg:grid-cols-2">
               <Calendar
                 month={month}
@@ -286,6 +302,7 @@ export function AppointmentEditor({
                 )}
               </div>
             </div>
+            )
           )}
           {state.errors?.startAt && (
             <p role="alert" className="mt-3 text-sm font-semibold text-danger-700">

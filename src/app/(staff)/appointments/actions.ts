@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { checkSlot } from "@/lib/availability";
+import { checkSlot, ymdOf } from "@/lib/availability";
 import { db } from "@/lib/db";
 import { formValues, zodErrors, type FormState } from "@/lib/validation";
 
@@ -40,6 +40,7 @@ async function loadServices(ids: string[], size: string) {
 
 function refresh(id?: string) {
   revalidatePath("/appointments");
+  revalidatePath("/queue");
   revalidatePath("/dashboard");
   if (id) revalidatePath(`/appointments/${id}`);
 }
@@ -53,6 +54,11 @@ export async function createAppointment(_prev: FormState, fd: FormData): Promise
 
   const pet = await db.pet.findUnique({ where: { id: d.petId } });
   if (!pet) return { errors: { petId: "Hindi makita ang pet" }, values };
+
+  const walkIn = fd.get("walkin") === "1";
+  if (walkIn && ymdOf(d.startAt) !== ymdOf(new Date())) {
+    return { errors: { startAt: "Ang walk-in ay para ngayong araw lang. Pumili ng oras ngayong araw." }, values };
+  }
 
   const services = await loadServices(d.serviceIds, pet.size);
   if (services.length !== d.serviceIds.length) return { message: "May service na hindi na makita. I-refresh ang page.", values };
@@ -68,15 +74,18 @@ export async function createAppointment(_prev: FormState, fd: FormData): Promise
       groomerId: d.groomerId ?? slot.groomerIds[0], // "Kahit sino": unang libreng groomer
       startAt: d.startAt,
       endAt: new Date(d.startAt.getTime() + duration * 60_000),
-      status: "CONFIRMED",
-      source: "STAFF",
+      // Walk-in: nandito na ang pet, kaya diretso sa "Nandito na" sa Status Board
+      status: walkIn ? "CHECKED_IN" : "CONFIRMED",
+      source: walkIn ? "WALK_IN" : "STAFF",
+      checkedInAt: walkIn ? new Date() : null,
       notes: d.notes,
       totalPrice: items.reduce((s, i) => s + i.price, 0),
       services: { create: items },
     },
   });
   refresh();
-  redirect(`/appointments/${appointment.id}?saved=created`);
+  revalidatePath("/queue");
+  redirect(walkIn ? "/queue?saved=walkin" : `/appointments/${appointment.id}?saved=created`);
 }
 
 export async function updateAppointment(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
@@ -103,7 +112,13 @@ export async function updateAppointment(id: string, _prev: FormState, fd: FormDa
 
   let groomerId = d.groomerId;
   if (!unchangedTime) {
-    const slot = await checkSlot({ startAt: d.startAt, duration, groomerId: d.groomerId, excludeId: id });
+    const slot = await checkSlot({
+      startAt: d.startAt,
+      duration,
+      groomerId: d.groomerId,
+      excludeId: id,
+      allowPast: current.startAt.getTime() === d.startAt.getTime(),
+    });
     if (!slot.ok) return { errors: { startAt: slot.reason }, values };
     // Online booking na wala pang groomer: mananatiling walang groomer hanggang i-approve
     if (!groomerId && current.status !== "PENDING") groomerId = slot.groomerIds[0];

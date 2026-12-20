@@ -143,13 +143,24 @@ async function main() {
       const total = items.reduce((a, b) => a + b.price, 0);
       const minutes = items.reduce((a, b) => a + b.durationMin, 0);
       const startAt = manilaTimeOn(opts.day, opts.time);
+      const endAt = new Date(startAt.getTime() + minutes * 60 * 1000);
+      // Oras ng bawat hakbang, ayon sa status (para may laman ang Status Board)
+      const reached = (s: string) => {
+        const order = ["CHECKED_IN", "IN_PROGRESS", "DONE", "PICKED_UP"];
+        return order.indexOf(opts.status) >= order.indexOf(s);
+      };
+      const at = (min: number) => new Date(startAt.getTime() + min * 60 * 1000);
       await db.appointment.create({
         data: {
           petId: p.id,
           groomerId: opts.groomerId,
           startAt,
-          endAt: new Date(startAt.getTime() + minutes * 60 * 1000),
+          endAt,
           status: opts.status,
+          checkedInAt: reached("CHECKED_IN") ? at(-5) : null,
+          startedAt: reached("IN_PROGRESS") ? at(5) : null,
+          doneAt: reached("DONE") ? new Date(endAt.getTime() - 5 * 60 * 1000) : null,
+          pickedUpAt: reached("PICKED_UP") ? new Date(endAt.getTime() + 15 * 60 * 1000) : null,
           source: opts.source ?? "STAFF",
           totalPrice: total,
           services: { create: items },
