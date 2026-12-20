@@ -8,6 +8,8 @@ export type SessionPayload = {
   userId: string;
   name: string;
   role: Role;
+  /** sessionVersion ng user noong nag-login */
+  v?: number;
 };
 
 function getKey() {

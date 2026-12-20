@@ -28,6 +28,34 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
     prices: Object.fromEntries(PET_SIZES.map((size) => [size, s.prices.find((p) => p.size === size)?.price ?? 0])) as Record<PetSize, number>,
   }));
 
+  if (shop && !shop.onlineBooking) {
+    return (
+      <main className="mx-auto grid min-h-dvh max-w-lg place-items-center px-4 py-16 text-center">
+        <div>
+          <BrandMark name={shop.name} />
+          <h1 className="mt-8 font-display text-3xl font-semibold">Sarado muna ang online booking</h1>
+          <p className="mt-3 text-ink-500">
+            {shop.phone ? (
+              <>
+                Tumawag o mag-text sa{" "}
+                <a href={`tel:${shop.phone.replace(/\s/g, "")}`} className="font-bold text-primary-700 hover:underline">
+                  {shop.phone}
+                </a>{" "}
+                para mag-book.
+              </>
+            ) : (
+              "Bumalik ulit mamaya, o pumunta sa shop para mag-book."
+            )}
+          </p>
+          <Link href="/" className="btn-secondary mt-8">
+            <ArrowLeft aria-hidden className="size-4" />
+            Bumalik sa homepage
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   const today = ymdOf(new Date());
   const size = (PET_SIZES as readonly string[]).includes(params.size ?? "") ? (params.size as PetSize) : null;
 

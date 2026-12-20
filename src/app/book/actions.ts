@@ -54,6 +54,8 @@ export async function createOnlineBooking(_prev: FormState, fd: FormData): Promi
   const values = formValues(fd);
   // Honeypot: ang tao ay hindi makakakita ng field na ito
   if (values.website) return { message: "Hindi na-submit ang booking. Subukan ulit." };
+  const shop = await db.shopSettings.findUnique({ where: { id: 1 }, select: { onlineBooking: true } });
+  if (shop && !shop.onlineBooking) return { message: "Sarado muna ang online booking. Tumawag sa shop para mag-book.", values };
 
   const parsed = onlineSchema.safeParse(values);
   if (!parsed.success) return { errors: zodErrors(parsed.error), values };

@@ -1,9 +1,10 @@
 import "server-only";
-import { cookies } from "next/headers";
-import { SESSION_COOKIE, verifySession } from "./session";
+import { getCurrentUser } from "./auth";
 
-/** Session ng staff para sa API routes (o null) */
+/**
+ * Naka-login na staff para sa API routes (o null).
+ * Dumadaan sa database para tanggihan ang na-disable o na-logout na account.
+ */
 export async function staffSession() {
-  const store = await cookies();
-  return verifySession(store.get(SESSION_COOKIE)?.value);
+  return getCurrentUser();
 }

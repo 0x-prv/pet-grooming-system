@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Clock, Dog } from "lucide-react";
+import { ArrowRight, Check, Clock, Dog, Phone } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PET_SIZES, SIZE_SHORT, SIZE_WEIGHT, type PetSize } from "@/lib/constants";
@@ -18,7 +18,14 @@ export type BoardService = {
 // Lumalaki ang aso habang lumalaki ang size, para kita agad ang pagkakaiba
 const DOG_SCALE: Record<PetSize, string> = { S: "size-5", M: "size-6", L: "size-7", XL: "size-8" };
 
-export function PriceBoard({ services }: { services: BoardService[] }) {
+export function PriceBoard({
+  services,
+  bookingPhone,
+}: {
+  services: BoardService[];
+  /** Kapag sarado ang online booking: tawagan na lang ang shop */
+  bookingPhone?: string | null;
+}) {
   const main = services.filter((s) => !s.isAddon);
   const addons = services.filter((s) => s.isAddon);
 
@@ -126,7 +133,12 @@ export function PriceBoard({ services }: { services: BoardService[] }) {
             )}
           </p>
         </div>
-        {selected.length > 0 ? (
+        {bookingPhone !== undefined ? (
+          <a href={bookingPhone ? `tel:${bookingPhone.replace(/\s/g, "")}` : "#"} className="btn-primary min-h-12 px-6 text-base">
+            <Phone aria-hidden className="size-5" />
+            {bookingPhone ? `Tumawag para mag-book: ${bookingPhone}` : "Sarado muna ang online booking"}
+          </a>
+        ) : selected.length > 0 ? (
           <Link href={bookHref} className="btn-primary min-h-12 px-6 text-base">
             Pumili ng petsa at oras
             <ArrowRight aria-hidden className="size-5" />

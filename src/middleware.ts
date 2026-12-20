@@ -7,6 +7,12 @@ export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname === "/login") {
+    // Lumang session (hal. pinalitan ang password): burahin ang cookie at ipakita ang login
+    if (req.nextUrl.searchParams.has("expired")) {
+      const res = NextResponse.next();
+      res.cookies.delete(SESSION_COOKIE);
+      return res;
+    }
     if (session) return NextResponse.redirect(new URL("/dashboard", req.url));
     return NextResponse.next();
   }
@@ -23,6 +29,7 @@ export const config = {
   matcher: [
     "/login",
     "/dashboard/:path*",
+    "/account/:path*",
     "/appointments/:path*",
     "/queue/:path*",
     "/customers/:path*",

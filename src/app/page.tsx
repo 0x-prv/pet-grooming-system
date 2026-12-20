@@ -60,7 +60,7 @@ export default async function HomePage() {
 
       <main className="mx-auto -mt-32 max-w-5xl px-4 pb-16 sm:-mt-36 sm:px-6">
         <h2 className="sr-only">Presyo at booking</h2>
-        <PriceBoard services={board} />
+        <PriceBoard services={board} bookingPhone={shop?.onlineBooking === false ? (shop.phone ?? null) : undefined} />
 
         <section className="mt-14 grid gap-10 border-t border-line pt-10 md:grid-cols-[1.3fr_1fr]">
           <div>

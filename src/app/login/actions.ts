@@ -20,7 +20,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const ok = user && user.active && (await bcrypt.compare(password, user.passwordHash));
   if (!ok) return { error: "Mali ang email o password." };
 
-  const token = await signSession({ userId: user.id, name: user.name, role: user.role as Role });
+  const token = await signSession({ userId: user.id, name: user.name, role: user.role as Role, v: user.sessionVersion });
   (await cookies()).set(SESSION_COOKIE, token, sessionCookieOptions);
 
   // Sa loob lang ng site pwedeng mag-redirect

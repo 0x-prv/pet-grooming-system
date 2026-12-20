@@ -44,6 +44,8 @@ Design system: tingnan ang [DESIGN.md](DESIGN.md).
 | joy@shop.com | Groomer |
 | mark@shop.com | Groomer |
 
+> **Bago gamitin ng totoong shop:** mag-login bilang admin, palitan ang password sa **Palitan ang password**, gawin ang account ng bawat staff sa **Staff**, at i-disable ang mga sample na account. Ilagay ang pangalan, oras at numero ng shop sa **Settings**.
+
 ### Kapag may bagong update
 ```bash
 git pull
@@ -84,5 +86,5 @@ npm run db:reset
 - [x] **Step 5:** Status board (check in → grooming → ready → pickup, walk-in, auto-refresh)
 - [x] **Step 6:** Billing at resibo (checkout, discount, cash/GCash/Maya/card, printable na resibo, payments report)
 - [x] **Step 7:** Dashboard at reports (kita bawat araw, services, groomers, paraan ng bayad, CSV export)
-- [ ] **Step 8:** Staff at settings
+- [x] **Step 8:** Staff at settings (accounts, roles, reset/palit ng password, disable, oras ng shop, on/off ng online booking)
 - [ ] **Step 9:** Testing at deploy

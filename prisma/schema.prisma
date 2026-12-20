@@ -12,13 +12,15 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  role         String // ADMIN | RECEPTIONIST | GROOMER
-  active       Boolean  @default(true)
-  createdAt    DateTime @default(now())
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  role           String // ADMIN | RECEPTIONIST | GROOMER
+  active         Boolean  @default(true)
+  // Tumataas kapag pinalitan ang password o na-disable: lahat ng lumang login ay hindi na tatanggapin
+  sessionVersion Int      @default(0)
+  createdAt      DateTime @default(now())
 
   appointments     Appointment[] @relation("GroomerAppointments")
   paymentsReceived Payment[]
@@ -139,15 +141,16 @@ model Payment {
 
 // Isang row lang (id = 1)
 model ShopSettings {
-  id          Int     @id @default(1)
-  name        String
-  tagline     String? // headline sa homepage
-  about       String? // maikling paliwanag sa ilalim ng headline
-  address     String?
-  phone       String?
-  email       String?
-  openTime    String  @default("09:00") // HH:mm
-  closeTime   String  @default("18:00")
-  openDays    String  @default("1,2,3,4,5,6") // 0=Linggo ... 6=Sabado
-  slotMinutes Int     @default(30)
+  id            Int     @id @default(1)
+  name          String
+  tagline       String? // headline sa homepage
+  about         String? // maikling paliwanag sa ilalim ng headline
+  address       String?
+  phone         String?
+  email         String?
+  openTime      String  @default("09:00") // HH:mm
+  closeTime     String  @default("18:00")
+  openDays      String  @default("1,2,3,4,5,6") // 0=Linggo ... 6=Sabado
+  slotMinutes   Int     @default(30)
+  onlineBooking Boolean @default(true) // naka-on ba ang /book
 }

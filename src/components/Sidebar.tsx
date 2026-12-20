@@ -1,20 +1,6 @@
 "use client";
 
-import {
-  BarChart3,
-  CalendarDays,
-  House,
-  KanbanSquare,
-  LogOut,
-  Menu,
-  Scissors,
-  Settings,
-  UserCog,
-  Users,
-  Wallet,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+import { BarChart3, CalendarDays, House, KanbanSquare, KeyRound, LogOut, Menu, Scissors, Settings, UserCog, Users, Wallet, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -95,6 +81,13 @@ export function Sidebar({
           <p className="text-xs text-white/65">{user.roleLabel}</p>
         </div>
       </div>
+      <Link
+        href="/account"
+        className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+      >
+        <KeyRound aria-hidden className="size-5" />
+        Palitan ang password
+      </Link>
       <form action={logoutAction}>
         <button
           type="submit"
