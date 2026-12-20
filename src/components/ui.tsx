@@ -1,4 +1,5 @@
-import { Hammer } from "lucide-react";
+import { CheckCircle2, Hammer } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { STATUS_LABELS, STATUS_STYLES, type AppointmentStatus } from "@/lib/constants";
 
@@ -44,5 +45,36 @@ export function ComingSoon({ step, features }: { step: string; features: string[
         </ul>
       </div>
     </div>
+  );
+}
+
+export function Breadcrumbs({ items }: { items: { href?: string; label: string }[] }) {
+  return (
+    <nav aria-label="Breadcrumb" className="mb-3 text-sm">
+      <ol className="flex flex-wrap items-center gap-1.5 text-ink-500">
+        {items.map((item, i) => (
+          <li key={i} className="flex items-center gap-1.5">
+            {i > 0 && <span aria-hidden>/</span>}
+            {item.href ? (
+              <Link href={item.href} className="font-semibold hover:text-ink-900 hover:underline">
+                {item.label}
+              </Link>
+            ) : (
+              <span aria-current="page" className="text-ink-700">{item.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export function SavedNotice({ message }: { message?: string | null }) {
+  if (!message) return null;
+  return (
+    <p role="status" className="mb-6 flex items-center gap-2.5 rounded-xl border border-success-600/20 bg-success-50 px-4 py-3 text-sm font-semibold text-success-700">
+      <CheckCircle2 aria-hidden className="size-5 shrink-0" />
+      {message}
+    </p>
   );
 }

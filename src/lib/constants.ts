@@ -71,3 +71,15 @@ export const SIZE_WEIGHT: Record<PetSize, string> = {
   L: "20–35 kg",
   XL: "35 kg pataas",
 };
+
+export const SPECIES_LABELS: Record<Species, string> = { DOG: "Aso", CAT: "Pusa" };
+
+// Mga suhestiyon sa breed field (puwede pa ring mag-type ng iba)
+export const BREED_SUGGESTIONS: Record<Species, string[]> = {
+  DOG: [
+    "Aspin", "Shih Tzu", "Poodle", "Toy Poodle", "Pomeranian", "Chihuahua", "Maltese", "Yorkshire Terrier",
+    "Labrador Retriever", "Golden Retriever", "Siberian Husky", "Beagle", "Dachshund", "Pug", "French Bulldog",
+    "Corgi", "Japanese Spitz", "Chow Chow", "German Shepherd", "Mixed",
+  ],
+  CAT: ["Puspin", "Persian", "Siamese", "Himalayan", "Scottish Fold", "Ragdoll", "British Shorthair", "Maine Coon", "Mixed"],
+};

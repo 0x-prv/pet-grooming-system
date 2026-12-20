@@ -1,14 +1,14 @@
 "use client";
 
 import { AlertCircle, LoaderCircle } from "lucide-react";
-import { useActionState } from "react";
+import { useFormAction } from "@/components/forms";
 import { login, type LoginState } from "./actions";
 
 export function LoginForm({ next }: { next?: string }) {
-  const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  const [state, onSubmit, pending] = useFormAction<LoginState>(login, {});
 
   return (
-    <form action={action} className="space-y-4" noValidate={false}>
+    <form onSubmit={onSubmit} className="space-y-4">
       <input type="hidden" name="next" value={next ?? ""} />
       <div>
         <label htmlFor="email" className="label">Email</label>

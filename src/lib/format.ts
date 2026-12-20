@@ -70,3 +70,25 @@ export function formatClock(hhmm: string) {
   const suffix = h >= 12 ? "PM" : "AM";
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${suffix}`;
 }
+
+export function formatShortDate(date: Date) {
+  return date.toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: SHOP_TIMEZONE });
+}
+
+/** Para sa <input type="date">: "YYYY-MM-DD" sa Manila */
+export function toDateInput(date: Date | null | undefined) {
+  if (!date) return "";
+  const m = new Date(date.getTime() + MANILA_OFFSET_MS);
+  return m.toISOString().slice(0, 10);
+}
+
+/** Edad mula sa birthdate: "2 taon", "5 buwan" */
+export function petAge(birthDate: Date | null | undefined, now = new Date()) {
+  if (!birthDate) return null;
+  let months = (now.getFullYear() - birthDate.getFullYear()) * 12 + (now.getMonth() - birthDate.getMonth());
+  if (now.getDate() < birthDate.getDate()) months -= 1;
+  if (months < 1) return "wala pang 1 buwan";
+  if (months < 12) return `${months} buwan`;
+  const years = Math.floor(months / 12);
+  return `${years} taon`;
+}

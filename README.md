@@ -77,7 +77,8 @@ npm run db:reset
 
 ## Progress
 - [x] **Step 1:** Project setup, database, login per role
-- [ ] **Step 2:** Customers at pets
+- [x] **Redesign:** design system (DESIGN.md), price board sa homepage, timeline sa dashboard
+- [x] **Step 2:** Customers at pets (search, profiles, grooming history)
 - [ ] **Step 3:** Services at pricing
 - [ ] **Step 4:** Appointment calendar + customer booking calendar (`/book`)
 - [ ] **Step 5:** Status board
