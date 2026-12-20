@@ -134,7 +134,9 @@ async function main() {
       groomerId?: string;
       status: string;
       source?: string;
-      paid?: { method: string; discount?: number };
+      paid?: { method: string; discount?: number; note?: string };
+      /** Ilang minuto bago (−) o lampas (+) sa tantiya natapos */
+      doneDelta?: number;
     }) => {
       const p = pet(opts.pet);
       const items = opts.services.map((n) => {
@@ -160,7 +162,7 @@ async function main() {
           status: opts.status,
           checkedInAt: reached("CHECKED_IN") ? at(-5) : null,
           startedAt: reached("IN_PROGRESS") ? at(5) : null,
-          doneAt: reached("DONE") ? new Date(endAt.getTime() - 5 * 60 * 1000) : null,
+          doneAt: reached("DONE") ? new Date(endAt.getTime() + (opts.doneDelta ?? -5) * 60 * 1000) : null,
           pickedUpAt: reached("PICKED_UP") ? new Date(endAt.getTime() + 15 * 60 * 1000) : null,
           source: opts.source ?? "STAFF",
           totalPrice: total,
@@ -170,6 +172,7 @@ async function main() {
                 create: {
                   subtotal: total,
                   discount: opts.paid.discount ?? 0,
+                  discountNote: opts.paid.note ?? null,
                   amount: total - (opts.paid.discount ?? 0),
                   method: opts.paid.method,
                   reference: opts.paid.method === "CASH" ? null : "1009 234 5678",
@@ -182,6 +185,36 @@ async function main() {
         },
       });
     };
+
+    // 30 araw na history (para may laman ang Reports). Deterministic: pareho bawat reset.
+    let rnd = 7;
+    const rand = () => ((rnd = (rnd * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const pick = <T,>(xs: T[]) => xs[Math.floor(rand() * xs.length)];
+    const combos = [["Full Groom"], ["Basic Bath"], ["Full Groom", "Nail Trim"], ["Basic Bath", "Ear Cleaning"], ["Face, Feet & Sanitary Trim"], ["Basic Bath", "De-shedding Treatment"], ["Full Groom", "Teeth Brushing"]];
+    const times = ["09:00", "10:30", "13:00", "14:30", "16:00"];
+    const methods = ["CASH", "CASH", "CASH", "GCASH", "GCASH", "MAYA", "CARD"];
+    for (let d = 30; d >= 1; d--) {
+      const day = new Date(today.getTime() - d * 24 * 60 * 60 * 1000);
+      if (new Date(day.getTime() + 8 * 3600 * 1000).getUTCDay() === 0) continue; // sarado tuwing Linggo
+      const n = 2 + Math.floor(rand() * 4);
+      for (const [i, time] of times.slice(0, n).entries()) {
+        const roll = rand();
+        const status = roll < 0.06 ? "NO_SHOW" : roll < 0.11 ? "CANCELLED" : "PICKED_UP";
+        const services = pick(combos);
+        const disc = status === "PICKED_UP" && rand() < 0.15;
+        await book({
+          pet: pick(pets).name,
+          day,
+          time,
+          services,
+          groomerId: i % 2 === 0 ? joy.id : mark.id,
+          status,
+          source: rand() < 0.35 ? "ONLINE" : rand() < 0.2 ? "WALK_IN" : "STAFF",
+          doneDelta: Math.round(rand() * 30 - 15) + (i % 2 === 0 ? 0 : 10),
+          paid: status === "PICKED_UP" ? { method: pick(methods), discount: disc ? 50 : 0, note: disc ? "Suki" : undefined } : undefined,
+        });
+      }
+    }
 
     await book({ pet: "Bantay", day: today, time: "09:00", services: ["Full Groom", "Nail Trim"], groomerId: joy.id, status: "PICKED_UP", paid: { method: "GCASH" } });
     await book({ pet: "Choco", day: today, time: "10:00", services: ["Basic Bath"], groomerId: mark.id, status: "DONE" });

@@ -51,7 +51,7 @@ npm install
 npx prisma migrate deploy
 npm run dev
 ```
-Kung gusto mong makuha ang bagong sample data (hal. sample appointments ngayong araw), **buburahin nito ang lahat ng data sa local database mo**:
+Kung gusto mong makuha ang bagong sample data (hal. sample appointments ngayong araw at 30 araw na history para sa Reports), **buburahin nito ang lahat ng data sa local database mo**:
 ```bash
 npm run db:reset
 ```
@@ -83,6 +83,6 @@ npm run db:reset
 - [x] **Step 4:** Appointment calendar + customer booking calendar (`/book`), approve ng online bookings
 - [x] **Step 5:** Status board (check in → grooming → ready → pickup, walk-in, auto-refresh)
 - [x] **Step 6:** Billing at resibo (checkout, discount, cash/GCash/Maya/card, printable na resibo, payments report)
-- [ ] **Step 7:** Dashboard at reports
+- [x] **Step 7:** Dashboard at reports (kita bawat araw, services, groomers, paraan ng bayad, CSV export)
 - [ ] **Step 8:** Staff at settings
 - [ ] **Step 9:** Testing at deploy

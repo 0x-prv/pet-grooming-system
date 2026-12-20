@@ -19,7 +19,7 @@ export default async function DashboardPage() {
     ...(isGroomer ? { groomerId: user.id } : {}),
   };
 
-  const [shop, appointments, pendingOnline, revenue] = await Promise.all([
+  const [shop, appointments, pendingOnline, revenue, unpaid] = await Promise.all([
     db.shopSettings.findUnique({ where: { id: 1 } }),
     db.appointment.findMany({
       where: todayWhere,
@@ -30,6 +30,11 @@ export default async function DashboardPage() {
     isGroomer
       ? Promise.resolve(null)
       : db.payment.aggregate({ _sum: { amount: true }, where: { paidAt: { gte: start, lt: end } } }),
+    isGroomer
+      ? Promise.resolve(0)
+      : db.appointment.count({
+          where: { startAt: { gte: start, lt: end }, status: { in: ["CHECKED_IN", "IN_PROGRESS", "DONE", "PICKED_UP"] }, payment: null },
+        }),
   ]);
 
   const open = shop?.openTime ?? "09:00";
@@ -117,6 +122,11 @@ export default async function DashboardPage() {
             <div className="panel p-5">
               <p className="text-sm text-ink-500">Kita ngayong araw</p>
               <p className="tabular mt-0.5 text-2xl font-extrabold text-ink-900">{peso(revenue?._sum.amount ?? 0)}</p>
+              {unpaid > 0 && (
+                <p className="mt-1 text-sm font-semibold text-warning-700">
+                  {unpaid} pet ang hindi pa bayad
+                </p>
+              )}
               <Link href="/payments" className="mt-3 inline-block text-sm font-bold text-primary-700 hover:underline">
                 Tingnan ang payments
               </Link>
