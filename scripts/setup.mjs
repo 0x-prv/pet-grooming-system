@@ -16,9 +16,27 @@ if (!existsSync(".env")) {
   console.log("• May .env na, hindi ginalaw");
 }
 
-const url = readFileSync(".env", "utf8").match(/^DATABASE_URL="(.*)"/m)?.[1] ?? "";
-if (!url.startsWith("postgres") || url.includes("USER:PASSWORD")) {
-  console.error("\n✖ Ilagay muna sa .env ang DATABASE_URL at DIRECT_URL galing sa Neon, tapos patakbuhin ulit: npm run setup");
+// Suriin ang database links sa .env (hindi ipinapakita ang password)
+const envText = readFileSync(".env", "utf8").replace(/^\uFEFF/, "");
+function readVar(name) {
+  const m = envText.match(new RegExp(`^\\s*${name}\\s*=\\s*(.*)$`, "m"));
+  return m ? m[1].trim().replace(/^["']|["']$/g, "").trim() : null;
+}
+function problem(name) {
+  const v = readVar(name);
+  if (v === null) return `walang linyang ${name}= sa .env`;
+  if (!v) return `walang laman ang ${name}`;
+  if (v.startsWith("file:")) return `${name} ay ang lumang SQLite link pa (file:./dev.db). Palitan ng link galing Neon`;
+  if (v.includes("USER:PASSWORD")) return `${name} ay ang halimbawa pa lang. Palitan ng totoong link galing Neon`;
+  if (/^psql\b/.test(v)) return `${name}: ang kinopya mo ay "psql" command. Sa Neon Connect, piliin ang "Connection string" at kopyahin ang nagsisimula sa postgresql://`;
+  if (!/^postgres(ql)?:\/\//.test(v)) return `${name} ay dapat nagsisimula sa postgresql:// (ang nakalagay ay nagsisimula sa "${v.slice(0, 12)}...")`;
+  return null;
+}
+const problems = ["DATABASE_URL", "DIRECT_URL"].map(problem).filter(Boolean);
+if (problems.length) {
+  console.error("\n✖ May kailangang ayusin sa .env:");
+  for (const p of problems) console.error("  - " + p);
+  console.error("\nI-save ang .env (Ctrl+S), tapos patakbuhin ulit: npm run setup");
   process.exit(1);
 }
 
