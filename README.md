@@ -87,4 +87,22 @@ npm run db:reset
 - [x] **Step 6:** Billing at resibo (checkout, discount, cash/GCash/Maya/card, printable na resibo, payments report)
 - [x] **Step 7:** Dashboard at reports (kita bawat araw, services, groomers, paraan ng bayad, CSV export)
 - [x] **Step 8:** Staff at settings (accounts, roles, reset/palit ng password, disable, oras ng shop, on/off ng online booking)
-- [ ] **Step 9:** Testing at deploy
+- [x] **Step 9a:** Automated tests, security headers, login/booking limit, backup
+- [ ] **Step 9b:** Deploy sa hosting
+
+## Tests
+
+```
+npm test            # unit tests (mabilis, walang database)
+npm run test:e2e    # browser tests; ihinto muna ang `npm run dev`
+```
+
+Ang `test:e2e` ay gumagawa ng sariling database (`prisma/e2e.db`), kaya hindi nagagalaw ang data mo.
+
+## Backup ng database
+
+```
+npm run db:backup
+```
+
+Napupunta sa `backups/` at itinatago ang huling 14. Kopyahin paminsan-minsan sa ibang lugar (Google Drive, USB).

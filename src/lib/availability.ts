@@ -18,7 +18,7 @@ const FREE_STATUSES = ["CANCELLED", "NO_SHOW"];
 
 export type ShopHours = { openTime: string; closeTime: string; openDays: number[]; slotMinutes: number };
 export type Groomer = { id: string; name: string };
-type Busy = { id: string; startAt: Date; endAt: Date; groomerId: string | null };
+export type Busy = { id: string; startAt: Date; endAt: Date; groomerId: string | null };
 
 export type Slot = {
   time: string; // "HH:mm"
@@ -95,14 +95,14 @@ async function loadBusy(from: Date, to: Date, excludeId?: string): Promise<Busy[
  * Ang booking na wala pang groomer (online, pending) ay kumakain din ng isang groomer,
  * kaya kailangang may sobra pang libre para sa kanila.
  */
-function freeGroomersAt(start: Date, end: Date, groomers: Groomer[], busy: Busy[]) {
+export function freeGroomersAt(start: Date, end: Date, groomers: Groomer[], busy: Busy[]) {
   const overlapping = busy.filter((b) => b.startAt < end && b.endAt > start);
   const free = groomers.filter((g) => !overlapping.some((b) => b.groomerId === g.id));
   const unassigned = overlapping.filter((b) => !b.groomerId).length;
   return free.length - unassigned >= 1 ? free.map((g) => g.id) : [];
 }
 
-function slotsForDay(opts: {
+export function slotsForDay(opts: {
   ymd: string;
   duration: number;
   hours: ShopHours;

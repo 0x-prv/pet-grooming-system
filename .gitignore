@@ -45,3 +45,8 @@ prisma/*.db*
 # pansamantalang database ng prisma migrate diff
 *.db
 *.db-journal
+
+# tests at backup
+/test-results/
+/playwright-report/
+/backups/

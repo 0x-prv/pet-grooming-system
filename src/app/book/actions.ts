@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { checkSlot } from "@/lib/availability";
 import { PET_SIZES, SPECIES } from "@/lib/constants";
+import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { LIMITS, clientIp, hit, minutesLabel } from "@/lib/rate-limit";
 import { formValues, normalizePhone, zodErrors, type FormState } from "@/lib/validation";
 
 const onlineSchema = z.object({
@@ -54,6 +56,10 @@ export async function createOnlineBooking(_prev: FormState, fd: FormData): Promi
   const values = formValues(fd);
   // Honeypot: ang tao ay hindi makakakita ng field na ito
   if (values.website) return { message: "Hindi na-submit ang booking. Subukan ulit." };
+  const limit = hit(`book:${clientIp(await headers())}`, LIMITS.bookingPerIp);
+  if (!limit.ok) {
+    return { message: `Marami nang booking mula sa device na ito. Subukan ulit pagkalipas ng ${minutesLabel(limit.retryAfter)}, o tumawag sa shop.`, values };
+  }
   const shop = await db.shopSettings.findUnique({ where: { id: 1 }, select: { onlineBooking: true } });
   if (shop && !shop.onlineBooking) return { message: "Sarado muna ang online booking. Tumawag sa shop para mag-book.", values };
 
